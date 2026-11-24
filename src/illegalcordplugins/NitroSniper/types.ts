@@ -84,17 +84,21 @@ export interface NativeCaptchaResponse {
     success: boolean;
     token?: string;
     error?: string;
-    task?: VoidSolverTaskResult;
 }
 
-export interface VoidSolverTaskResult {
-    taskId: string;
-    externalTaskId?: string;
-    status: string;
-    solveTime?: number;
-    site?: string;
-    createdAt?: string;
-    updatedAt?: string;
+export interface CaptchaSolverOptions {
+    provider: "nonecap" | "bruxsolver";
+    proxy?: string;
+    powType?: "" | "hsw" | "hsl";
+}
+
+export interface NativeSolverAccountResponse {
+    success: boolean;
+    remainingSolves?: number;
+    threadLimit?: number;
+    threadsInUse?: number;
+    availableThreads?: number;
+    error?: string;
 }
 
 export interface GiftCodeResolution {

@@ -7,13 +7,19 @@
 import { IpcMainInvokeEvent } from "electron";
 import { setTimeout as sleep } from "timers/promises";
 
-import type { NativeCaptchaResponse, NativeWebhookResponse, VoidSolverTaskResult } from "./types";
+import type { CaptchaSolverOptions, NativeCaptchaResponse, NativeSolverAccountResponse, NativeWebhookResponse } from "./types";
 
 export { startNightyAltDetection, stopNightyAltDetection, waitForNightyGiftCode } from "./nightyAlts";
 
 const NONECAP_SOLVES_URL = "https://api.nonecap.com/v1/solves";
-const NOCAPTCHAAI_URL = "https://api.nocaptchaai.com";
-const VOIDSOLVER_URL = "https://api.voidsolver.tech";
+const BRUXSOLVER_API_URL = "https://bruxsolver.org";
+const BRUXSOLVER_ERRORS: Record<string, string> = {
+    MISSING_API_KEY: "BruxSolver API key is missing.",
+    INVALID_API_KEY: "BruxSolver API key is invalid or revoked.",
+    INSUFFICIENT_BALANCE: "No BruxSolver solves remaining.",
+    THREAD_LIMIT_REACHED: "BruxSolver concurrent request limit reached.",
+    MISSING_PROXY: "BruxSolver requires a proxy for this request."
+};
 const MAX_RESPONSE_BYTES = 64 * 1024;
 const SOLVE_TIMEOUT_MS = 115_000;
 const activeSolves = new Set<AbortController>();
@@ -94,6 +100,27 @@ async function requestNoneCap(url: string, apiKey: string, signal: AbortSignal, 
     return data;
 }
 
+async function requestBruxSolver(endpoint: "solve" | "balance" | "threads", apiKey: string, signal: AbortSignal, body?: string) {
+    const response = await fetch(`${BRUXSOLVER_API_URL}/${endpoint}`, {
+        method: body ? "POST" : "GET",
+        headers: {
+            "x-api-key": apiKey,
+            ...(body ? { "Content-Type": "application/json" } : {})
+        },
+        body,
+        redirect: "error",
+        signal
+    });
+    const data = await readJson(response);
+    if (!isRecord(data) || !response.ok || data.success !== true) {
+        const errorCode = isRecord(data) && typeof data.error_code === "string" ? data.error_code : "";
+        throw new Error(BRUXSOLVER_ERRORS[errorCode] ?? (response.ok
+            ? "BruxSolver returned an invalid response."
+            : `BruxSolver returned status ${response.status}.`));
+    }
+    return data;
+}
+
 function parseSolve(data: unknown) {
     if (!isRecord(data)) throw new Error("NoneCap returned an invalid response.");
 
@@ -102,102 +129,6 @@ function parseSolve(data: unknown) {
         status: typeof data.status === "string" ? data.status : null,
         token: typeof data.token === "string" ? data.token : null,
         error: getErrorMessage(data, "NoneCap could not solve the CAPTCHA.")
-    };
-}
-
-async function requestNoCaptchaAI(path: string, apiKey: string, signal: AbortSignal, body: Record<string, unknown>) {
-    const response = await fetch(`${NOCAPTCHAAI_URL}${path}`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ clientKey: apiKey, ...body }),
-        redirect: "error",
-        signal
-    });
-    const data = await readJson(response);
-
-    if (!response.ok) {
-        throw new Error(getErrorMessage(data, `NoCaptchaAI returned status ${response.status}.`));
-    }
-
-    return data;
-}
-
-function parseNoCaptchaAI(data: unknown) {
-    if (!isRecord(data)) throw new Error("NoCaptchaAI returned an invalid response.");
-
-    const solution = isRecord(data.solution) ? data.solution : null;
-    return {
-        taskId: typeof data.taskId === "string" ? data.taskId : null,
-        status: typeof data.status === "string" ? data.status : null,
-        token: solution && typeof solution.token === "string" ? solution.token : null,
-        errorId: typeof data.errorId === "number" ? data.errorId : 0,
-        error: getErrorMessage(data, "NoCaptchaAI could not solve the CAPTCHA.")
-    };
-}
-
-async function requestVoidSolver(path: string, apiKey: string, signal: AbortSignal, body?: Record<string, unknown>) {
-    const response = await fetch(`${VOIDSOLVER_URL}${path}`, {
-        method: body ? "POST" : "GET",
-        headers: {
-            Authorization: `Bearer ${apiKey}`,
-            ...(body ? { "Content-Type": "application/json" } : {})
-        },
-        body: body ? JSON.stringify(body) : undefined,
-        redirect: "error",
-        signal
-    });
-    const data = await readJson(response);
-
-    if (!response.ok) {
-        throw new Error(getErrorMessage(data, `VoidSolver returned status ${response.status}.`));
-    }
-
-    return data;
-}
-
-function parseVoidSolver(data: unknown) {
-    if (!isRecord(data)) throw new Error("VoidSolver returned an invalid response.");
-
-    const payload = isRecord(data.data) ? data.data : data;
-    const taskIdValue = payload.taskId ?? payload.task_id ?? payload.id;
-    const taskId = typeof taskIdValue === "string"
-        ? taskIdValue
-        : typeof taskIdValue === "number" && Number.isFinite(taskIdValue)
-            ? String(taskIdValue)
-            : null;
-    const externalTaskId = typeof payload.externalTaskId === "string" ? payload.externalTaskId : undefined;
-    const solveTime = typeof payload.solveTime === "number" && Number.isFinite(payload.solveTime) ? payload.solveTime : undefined;
-
-    return {
-        taskId,
-        status: typeof payload.status === "string" ? payload.status : typeof data.status === "string" ? data.status : null,
-        token: typeof payload.solvedToken === "string"
-            ? payload.solvedToken
-            : typeof payload.uuid === "string"
-                ? payload.uuid
-                : typeof payload.token === "string"
-                    ? payload.token
-                    : null,
-        externalTaskId,
-        solveTime,
-        site: typeof payload.site === "string" ? payload.site : undefined,
-        createdAt: typeof payload.createdAt === "string" ? payload.createdAt : undefined,
-        updatedAt: typeof payload.updatedAt === "string" ? payload.updatedAt : undefined,
-        error: getErrorMessage(payload, getErrorMessage(data, "VoidSolver could not solve the CAPTCHA."))
-    };
-}
-
-function getVoidSolverTaskResult(task: ReturnType<typeof parseVoidSolver>, taskId: string): VoidSolverTaskResult {
-    return {
-        taskId: task.taskId ?? taskId,
-        externalTaskId: task.externalTaskId,
-        status: task.status ?? "unknown",
-        solveTime: task.solveTime,
-        site: task.site,
-        createdAt: task.createdAt,
-        updatedAt: task.updatedAt
     };
 }
 
@@ -235,109 +166,107 @@ async function solveWithNoneCap(apiKey: string, sitekey: string, rqdata: string 
     return { success: true, token: solve.token };
 }
 
-async function solveWithNoCaptchaAI(apiKey: string, sitekey: string, rqdata: string | undefined, url: string, userAgent: string, signal: AbortSignal): Promise<NativeCaptchaResponse> {
-    let task = parseNoCaptchaAI(await requestNoCaptchaAI("/createTask", apiKey, signal, {
-        task: {
-            type: "HCaptchaTaskProxyLess",
-            websiteURL: url,
-            websiteKey: sitekey,
-            userAgent,
-            ...(rqdata ? { enterprisePayload: { rqdata } } : {})
-        }
-    }));
-
-    if (task.errorId) return { success: false, error: task.error };
-    if (!task.taskId || task.taskId.length > 256 || /[\r\n]/.test(task.taskId)) {
-        return { success: false, error: "NoCaptchaAI returned an invalid task ID." };
-    }
-    const { taskId } = task;
-
-    while (task.status === "idle" || task.status === "processing") {
-        await sleep(3000, undefined, { signal });
-        task = parseNoCaptchaAI(await requestNoCaptchaAI("/getTaskResult", apiKey, signal, {
-            taskId
-        }));
-
-        if (task.errorId) return { success: false, error: task.error };
-    }
-
-    if (task.status !== "ready" || !task.token) {
-        return { success: false, error: task.error };
-    }
-
-    return { success: true, token: task.token };
-}
-
-async function solveWithVoidSolver(apiKey: string, proxy: string | undefined, sitekey: string, rqdata: string | undefined, url: string, signal: AbortSignal): Promise<NativeCaptchaResponse> {
-    let task = parseVoidSolver(await requestVoidSolver("/createtask", apiKey, signal, {
-        site_url: url,
-        site_key: sitekey,
-        ...(proxy ? { proxy } : {}),
-        ...(rqdata ? { rqdata } : {}),
-        pow_type: "hsw"
-    }));
-
-    if (task.status === "success" && task.token && task.taskId) {
-        return { success: true, token: task.token, task: getVoidSolverTaskResult(task, task.taskId) };
-    }
-
-    const taskId = task.taskId?.trim();
-    if (!taskId || taskId.length > 256 || /[\r\n]/.test(taskId)) return { success: false, error: task.error };
-
-    do {
-        await sleep(2000, undefined, { signal });
-        task = parseVoidSolver(await requestVoidSolver(
-            `/gettaskresult?taskid=${encodeURIComponent(taskId)}`,
-            apiKey,
-            signal
-        ));
-    } while (task.status === "solving");
-
-    if (task.status !== "success" || !task.token) {
-        return { success: false, error: task.error, task: getVoidSolverTaskResult(task, taskId) };
-    }
-
-    return { success: true, token: task.token, task: getVoidSolverTaskResult(task, taskId) };
-}
-
 export async function solveCaptcha(
     _: IpcMainInvokeEvent,
-    provider: string,
     apiKey: string,
-    proxy: string | undefined,
     sitekey: string,
     rqdata: string | undefined,
     pageUrl: string,
-    userAgent: string
+    userAgent: string,
+    options: CaptchaSolverOptions
 ): Promise<NativeCaptchaResponse> {
-    if (provider !== "nonecap" && provider !== "nocaptchaai" && provider !== "voidsolver") return { success: false, error: "CAPTCHA service is invalid." };
     const key = typeof apiKey === "string" ? apiKey.trim() : "";
     const url = typeof pageUrl === "string" ? validatePageUrl(pageUrl) : null;
     if (!key || key.length > 512 || /[\r\n]/.test(key)) return { success: false, error: "CAPTCHA API key is invalid." };
     if (typeof sitekey !== "string" || !sitekey || sitekey.length > 256) return { success: false, error: "CAPTCHA site key is invalid." };
-    if (proxy !== undefined && (typeof proxy !== "string" || proxy.length > 2048 || /[\r\n]/.test(proxy))) return { success: false, error: "CAPTCHA proxy is invalid." };
     if (rqdata !== undefined && (typeof rqdata !== "string" || rqdata.length > 20_000)) return { success: false, error: "CAPTCHA request data is invalid." };
     if (!url) return { success: false, error: "Discord page URL is invalid." };
     if (typeof userAgent !== "string" || userAgent.length > 512 || /[\r\n]/.test(userAgent)) return { success: false, error: "User agent is invalid." };
+    if (!isRecord(options) || options.provider !== "nonecap" && options.provider !== "bruxsolver") return { success: false, error: "CAPTCHA provider is invalid." };
+    if (options.provider === "bruxsolver") {
+        if (options.proxy !== undefined && (typeof options.proxy !== "string" || options.proxy.length > 2048 || /[\r\n]/.test(options.proxy))) {
+            return { success: false, error: "BruxSolver proxy URL is invalid." };
+        }
+        if (options.proxy) {
+            try {
+                const proxy = new URL(options.proxy);
+                if (proxy.protocol !== "http:" && proxy.protocol !== "https:" || !proxy.hostname) {
+                    return { success: false, error: "BruxSolver proxy must use HTTP or HTTPS." };
+                }
+            } catch {
+                return { success: false, error: "BruxSolver proxy URL is invalid." };
+            }
+        }
+        if (options.powType !== undefined && options.powType !== "" && options.powType !== "hsw" && options.powType !== "hsl") {
+            return { success: false, error: "BruxSolver proof of work type must be HSW or HSL." };
+        }
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), SOLVE_TIMEOUT_MS);
     activeSolves.add(controller);
 
     try {
-        if (provider === "nocaptchaai") return await solveWithNoCaptchaAI(key, sitekey, rqdata, url, userAgent, controller.signal);
-        if (provider === "voidsolver") return await solveWithVoidSolver(key, proxy, sitekey, rqdata, url, controller.signal);
+        if (options.provider === "bruxsolver") {
+            const data = await requestBruxSolver("solve", key, controller.signal, JSON.stringify({
+                ...(options.proxy ? { proxy: options.proxy } : {}),
+                sitekey,
+                href: url,
+                ...(rqdata ? { rqdata } : {}),
+                ...(options.powType ? { pow_type: options.powType } : {})
+            }));
+            const token = typeof data.token === "string" && data.token ? data.token : data.solution;
+            if (data.status !== "challenge_pass" || typeof token !== "string" || !token) {
+                return { success: false, error: "BruxSolver could not solve the CAPTCHA." };
+            }
+            return { success: true, token };
+        }
         return await solveWithNoneCap(key, sitekey, rqdata, url, userAgent, controller.signal);
     } catch (error) {
         return {
             success: false,
             error: error instanceof Error && error.name === "AbortError"
-                ? `${provider === "nocaptchaai" ? "NoCaptchaAI" : provider === "voidsolver" ? "VoidSolver" : "NoneCap"} solve timed out.`
+                ? "CAPTCHA request was cancelled or timed out."
                 : error instanceof Error
                     ? error.message
                     : "CAPTCHA solve failed."
         };
     } finally {
+        clearTimeout(timeout);
+        activeSolves.delete(controller);
+    }
+}
+
+export async function getBruxSolverAccount(_: IpcMainInvokeEvent, apiKey: string): Promise<NativeSolverAccountResponse> {
+    const key = typeof apiKey === "string" ? apiKey.trim() : "";
+    if (!key || key.length > 512 || /[\r\n]/.test(key)) return { success: false, error: "BruxSolver API key is invalid." };
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    activeSolves.add(controller);
+
+    try {
+        const [balance, threads] = await Promise.all([
+            requestBruxSolver("balance", key, controller.signal),
+            requestBruxSolver("threads", key, controller.signal)
+        ]);
+        if (typeof balance.remaining_solves !== "number" || typeof threads.thread_limit !== "number"
+            || typeof threads.threads_in_use !== "number" || typeof threads.available_threads !== "number"
+            || ![balance.remaining_solves, threads.thread_limit, threads.threads_in_use, threads.available_threads]
+                .every(value => Number.isSafeInteger(value) && value >= 0)) {
+            return { success: false, error: "BruxSolver returned invalid account details." };
+        }
+        return {
+            success: true,
+            remainingSolves: balance.remaining_solves,
+            threadLimit: threads.thread_limit,
+            threadsInUse: threads.threads_in_use,
+            availableThreads: threads.available_threads
+        };
+    } catch {
+        return { success: false, error: "Could not check the BruxSolver account. Check your API key and try again." };
+    } finally {
+        controller.abort();
         clearTimeout(timeout);
         activeSolves.delete(controller);
     }

@@ -29,6 +29,7 @@ const policy = await loadSource("policy.ts");
 const logger = { Logger: class { warn() {} info() {} error() {} } };
 const text = { escapeRegExp: value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") };
 const network = await loadSource("network.ts", { "@utils/Logger": logger, "@utils/text": text });
+const proxy = await loadSource("proxy.ts");
 const cleanups = [];
 
 afterEach(() => {
@@ -47,7 +48,7 @@ async function runtimeFixture(navigator = {}, session = null, globals = {}) {
     const runtime = await loadSource("runtime.ts", {
         "@api/PluginManager": { isPluginEnabled: () => false },
         "@api/UserSettings": { getUserSetting: () => null },
-        "@utils/Logger": { Logger: class { warn() {} info() {} } },
+        "@utils/Logger": logger,
         "./microphonePrivacy": { registerMicrophoneStream: stream => registered.push(stream) },
         "./network": network,
         "./session": session,
@@ -82,6 +83,10 @@ async function sessionFixture() {
 
 async function fixture(url = "https://discord.com/channels/@me") {
     const settings = { store: { plugins: { DiscordHardened: { enabled: true } } } };
+    const nativeProxyAuth = await loadSource("nativeProxyAuth.ts", {
+        "@main/settings": { NativeSettings: { store: { plugins: {} } } },
+        electron: {},
+    });
     const errors = [];
     const nativeLogger = { Logger: class { warn() {} info() {} error(message) { errors.push(message); } } };
     const session = await loadSource("session.ts");
@@ -93,7 +98,6 @@ async function fixture(url = "https://discord.com/channels/@me") {
     const requestLog = await loadSource("requestLog.ts");
     const nativeRequestLog = await loadSource("nativeRequestLog.ts", { "./requestLog": requestLog });
     const nativeAdvancedLog = await loadSource("nativeAdvancedLog.ts", {
-        "@utils/misc": { isObject: value => typeof value === "object" && value !== null && !Array.isArray(value) },
         "./nativeSecurity": security,
         "./requestLog": requestLog,
     });
@@ -119,8 +123,10 @@ async function fixture(url = "https://discord.com/channels/@me") {
         "@utils/text": text,
         electron: { app, session: { defaultSession: ses } },
         "./nativePermissions": permissions,
+        "./nativeProxyAuth": nativeProxyAuth,
         "./nativeRequestLog": nativeRequestLog,
         "./network": network,
+        "./proxy": proxy,
     });
     cleanups.push(() => app.emit("will-quit"));
     const native = await loadSource("native.ts", {
@@ -129,6 +135,8 @@ async function fixture(url = "https://discord.com/channels/@me") {
         "./nativePermissions": permissions,
         "./nativeSession": nativeSession,
         "./nativeAdvancedLog": nativeAdvancedLog,
+        "./nativeProxyAuth": nativeProxyAuth,
+        "./proxy": proxy,
     });
     const sender = Object.assign(new EventEmitter(), {
         id: 1,
@@ -258,7 +266,16 @@ test("Proxy setup failure keeps navigation guards and blocks traffic without exp
     assert.ok(errors.every(message => !message.includes("Private native path")));
 });
 
-test("Rechecks IPC trust after proxy setup without resetting the shared session proxy", async () => {
+test("A native setup failure rolls back listeners and identity without exposing its error", async () => {
+    const { native, event, sender } = await fixture();
+    const { agent } = sender;
+    sender.session.webRequest.onBeforeSendHeaders = () => { throw new Error("Private native path"); };
+    assert.equal(await native.configure(event, true, false, false, true, true, "127.0.0.1:8080", "", true, true), false);
+    assert.equal(sender.agent, agent);
+    assert.equal(sender.eventNames().length, 0);
+});
+
+test("Rechecks IPC trust after asynchronous proxy changes and preserves the session proxy", async () => {
     for (const destroyed of [true, false]) {
         const { native, nativeSession, event, sender } = await fixture();
         const proxyCalls = [];
@@ -579,7 +596,7 @@ test("Fingerprint and GIF controls preserve rendering and restore original APIs"
     const runtime = await loadSource("runtime.ts", {
         "@api/PluginManager": { isPluginEnabled: () => false },
         "@api/UserSettings": { getUserSetting: () => gifs },
-        "@utils/Logger": { Logger: class { warn() {} info() {} } },
+        "@utils/Logger": logger,
         "./microphonePrivacy": { registerMicrophoneStream() {} },
         "./network": network,
         "./session": await loadSource("session.ts"),
