@@ -1,0 +1,56 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.vc-cross-server-search-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--text-default);
+}
+
+.vc-cross-server-search-root label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vc-cross-server-search-root p {
+    margin: 0;
+}
+
+.vc-cross-server-search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-cross-server-search-results {
+    height: 45vh;
+    min-height: 160px;
+}
+
+.vc-cross-server-search-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+}
+
+.vc-cross-server-search-result time {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.vc-cross-server-search-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
