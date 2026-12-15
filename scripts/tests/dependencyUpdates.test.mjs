@@ -35,12 +35,17 @@ test("ws: Dynamic Island accepts WebNowPlaying, updates tracks and releases its 
             server = this;
         }
     }
-    const bridge = await load("illegalcordplugins/IllegalcordDynamicIsland/native.ts", { ws: { ...ws, WebSocketServer: LocalServer } });
+    const bridge = await load("illegalcordplugins/IllegalcordDynamicIsland/native.ts", {
+        "node:util": require("node:util"),
+        "lodash/debounce": require("lodash/debounce"),
+        ws: { ...ws, WebSocketServer: LocalServer }
+    });
     const sender = new EventEmitter();
     const event = { sender };
     t.after(() => bridge.configure(event, false, "rpc"));
     t.after(() => bridge.configure(event, false, "island"));
-    assert.equal((await bridge.configure(event, true)).error, null);
+    const initial = await bridge.configure(event, true);
+    assert.equal(initial.error, null);
 
     const url = `ws://127.0.0.1:${server.address().port}`;
     const connection = once(server, "connection");
@@ -55,7 +60,8 @@ test("ws: Dynamic Island accepts WebNowPlaying, updates tracks and releases its 
         client.send(message);
         await received;
     }
-    assert.deepEqual(bridge.getState(event).track, { title: "Compatibility test", artist: "Test artist", cover: "https://i1.sndcdn.com/test.jpg", playing: true });
+    const playback = await bridge.waitForChange(event, "island", initial.revision);
+    assert.deepEqual(playback.track, { title: "Compatibility test", artist: "Test artist", cover: "https://i1.sndcdn.com/test.jpg", playing: true });
     const command = once(client, "message");
     assert.equal(bridge.control(event, "pause"), true);
     assert.equal(String((await command)[0]), "TRY_SET_STATE PAUSED");
