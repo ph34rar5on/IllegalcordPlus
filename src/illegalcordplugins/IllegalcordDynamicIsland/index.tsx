@@ -12,18 +12,19 @@ import ErrorBoundary from "@components/ErrorBoundary";
 import { HeadphonesIcon, Microphone } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import { settings as musicControlsSettings } from "@equicordplugins/musicControls/settings";
-import { SpotifyStore } from "@equicordplugins/musicControls/spotify/SpotifyStore";
+import { SpotifyStore, type Track } from "@equicordplugins/musicControls/spotify/SpotifyStore";
 import { EquicordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { useFixedTimer } from "@utils/react";
 import { formatDurationMs } from "@utils/text";
-import definePlugin, { OptionType, type PluginNative } from "@utils/types";
+import definePlugin, { OptionType } from "@utils/types";
 import type { Message, Stream } from "@vencord/discord-types";
 import { ApplicationStreamingStore, ChannelActions, ChannelStore, Clickable, FluxDispatcher, GuildMemberStore, IconUtils, MaskedLink, MediaEngineStore, MessageStore, ReactDOM, showToast, Tooltip, useEffect, useLayoutEffect, useRef, UserGuildSettingsStore, UserStore, useState, useStateFromStores, VoiceActions, VoiceStateStore } from "@webpack/common";
 import type { MouseEvent, PointerEvent, ReactNode, SVGProps } from "react";
 
 import type { SoundCloudTrack } from "./native";
+import { Native, watchSoundCloud } from "./soundCloud";
 
 interface ControlButtonProps {
     active?: boolean;
@@ -85,7 +86,6 @@ type IslandType = typeof IslandType[keyof typeof IslandType];
 
 const cl = classNameFactory("vc-illegalcord-dynamic-island-");
 const logger = new Logger("IllegalcordDynamicIsland");
-const Native = IS_WEB ? undefined : VencordNative.pluginHelpers.IllegalcordDynamicIsland as PluginNative<typeof import("./native")> | undefined;
 const NOTIFICATION_DURATION = 5000;
 const RUNTIME_KEY = Symbol.for("IllegalcordDynamicIsland.runtime");
 const SPOTIFY_IDLE_DURATION = 60_000;
@@ -269,11 +269,12 @@ function VoiceIcon({ children, slashed }: { children: ReactNode; slashed: boolea
     );
 }
 
-function SpotifySection() {
-    const track = useStateFromStores([SpotifyStore], () => SpotifyStore.device?.is_active ? SpotifyStore.track : null);
-    const isPlaying = useStateFromStores([SpotifyStore], () => SpotifyStore.isPlaying);
-    if (!track) return null;
+interface SpotifySectionProps {
+    track: Track;
+    isPlaying: boolean;
+}
 
+function SpotifySection({ track, isPlaying }: SpotifySectionProps) {
     return (
         <section className={cl("section")} aria-label="Spotify controls">
             <div className={cl("section-info")}>
@@ -406,15 +407,12 @@ function DynamicIsland() {
     const suppressClickRef = useRef(false);
     const { enableDrag, position, islandColor, keepIslandVisible, morphNotifications, showScreenShareIsland, showSpotifyIsland, showSoundCloudIsland, showVoiceIsland } = settings.use(SETTINGS_KEYS);
     const soundCloudTrack = showSoundCloudIsland ? browserTrack : null;
-    const spotifyTrack = useStateFromStores([SpotifyStore], () => SpotifyStore.device?.is_active ? SpotifyStore.track : null);
-    const isPlaying = useStateFromStores([SpotifyStore], () => SpotifyStore.isPlaying);
+    const spotifyTrack = useStateFromStores([SpotifyStore], () => showSpotifyIsland && SpotifyStore.device?.is_active ? SpotifyStore.track : null, [showSpotifyIsland]);
+    const isPlaying = useStateFromStores([SpotifyStore], () => showSpotifyIsland && SpotifyStore.isPlaying, [showSpotifyIsland]);
     const spotifyTrackId = spotifyTrack?.id;
-    const activeStream = useStateFromStores([ApplicationStreamingStore], () => ApplicationStreamingStore.getCurrentUserActiveStream());
-    const currentUser = UserStore.getCurrentUser();
-    const voiceState = useStateFromStores([VoiceStateStore], () => VoiceStateStore.getVoiceStateForUser(currentUser.id));
-    const track = showSpotifyIsland && !spotifyIdle ? spotifyTrack : null;
-    const channelId = showVoiceIsland ? voiceState?.channelId : undefined;
-    const stream = showScreenShareIsland ? activeStream : null;
+    const track = spotifyIdle ? null : spotifyTrack;
+    const stream = useStateFromStores([ApplicationStreamingStore], () => showScreenShareIsland ? ApplicationStreamingStore.getCurrentUserActiveStream() : null, [showScreenShareIsland]);
+    const channelId = useStateFromStores([VoiceStateStore, UserStore], () => showVoiceIsland ? VoiceStateStore.getVoiceStateForUser(UserStore.getCurrentUser().id)?.channelId : undefined, [showVoiceIsland]);
     const streamKey = stream ? getStreamKey(stream) : null;
     const activeIslands: IslandType[] = [];
     if (stream) activeIslands.push(IslandType.ScreenShare);
@@ -431,52 +429,26 @@ function DynamicIsland() {
     const idle = !track && !soundCloudTrack && !channelId && !stream;
     const visible = !idle || notification != null || keepIslandVisible;
     const currentPosition = dragPosition ?? position;
+    const measurePosition = visible && currentPosition != null;
 
     useEffect(() => {
         setBrowserTrack(null);
-        if (!showSoundCloudIsland || IS_WEB) return;
-        if (!Native) {
-            showToast({ text: "Restart Discord completely to load SoundCloud support.", variant: "critical" });
-            return;
-        }
-
-        let disposed = false;
-        let timeoutId: number | undefined;
-        const update = async (starting: boolean) => {
-            try {
-                const state = await (starting ? Native.configure(true) : Native.getState());
-                if (disposed) return;
-                setBrowserTrack(state.track);
-                if (state.error) {
-                    showToast({ text: state.error, variant: "critical" });
-                    return;
-                }
-                timeoutId = window.setTimeout(() => void update(false), 1000);
-            } catch {
-                if (disposed) return;
-                setBrowserTrack(null);
-                logger.error("Could not read SoundCloud playback from WebNowPlaying.");
-                showToast({ text: "Could not connect to WebNowPlaying. Restart Discord and try again.", variant: "critical" });
-            }
-        };
-        void update(true);
-        return () => {
-            disposed = true;
-            clearTimeout(timeoutId);
-            void Native.configure(false).catch(() => logger.warn("Could not stop WebNowPlaying."));
-        };
+        if (showSoundCloudIsland && !IS_WEB) return watchSoundCloud("island", setBrowserTrack);
     }, [showSoundCloudIsland]);
 
     useLayoutEffect(() => {
         const island = islandRef.current;
-        if (!island) return;
+        if (!measurePosition || !island) return;
 
-        const measure = () => setSize({ width: island.offsetWidth, height: island.offsetHeight });
+        const measure = () => {
+            const { offsetWidth: width, offsetHeight: height } = island;
+            setSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+        };
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(island);
         return () => observer.disconnect();
-    }, [visible]);
+    }, [measurePosition]);
 
     useEffect(() => {
         swipeStartRef.current = null;
@@ -489,11 +461,11 @@ function DynamicIsland() {
 
     useEffect(() => {
         setSpotifyIdle(false);
-        if (!showSpotifyIsland || !spotifyTrackId || isPlaying) return;
+        if (!spotifyTrackId || isPlaying) return;
 
         const timeoutId = window.setTimeout(() => setSpotifyIdle(true), SPOTIFY_IDLE_DURATION);
         return () => clearTimeout(timeoutId);
-    }, [isPlaying, showSpotifyIsland, spotifyTrackId]);
+    }, [isPlaying, spotifyTrackId]);
 
     useEffect(() => {
         const updateNotification = () => setNotification(runtime.notification);
@@ -510,22 +482,20 @@ function DynamicIsland() {
 
         const handleMessage = ({ message }: { message: MessageWithMentions; }) => {
             const me = UserStore.getCurrentUser();
-            if (!me) return;
+            if (!me || message.author.id === me.id) return;
 
             const channel = ChannelStore.getChannel(message.channel_id);
             const storedMessage = MessageStore.getMessage(message.channel_id, message.id);
-            if (!channel || message.author.id === me.id || storedMessage?.blocked) return;
+            if (!channel || storedMessage?.blocked) return;
 
-            const directlyMentioned = message.mentions.some(mention => typeof mention === "string" ? mention === me.id : mention.id === me.id);
-            const memberRoles = channel.guild_id ? GuildMemberStore.getMember(channel.guild_id, me.id)?.roles ?? [] : [];
-            const roleMentioned = channel.guild_id != null
-                && !UserGuildSettingsStore.isSuppressRolesEnabled(channel.guild_id)
-                && message.mention_roles.some(roleId => memberRoles.includes(roleId));
-            const everyoneMentioned = channel.guild_id != null
-                && !UserGuildSettingsStore.isSuppressEveryoneEnabled(channel.guild_id)
-                && message.mention_everyone;
-            const mentioned = storedMessage?.mentioned === true || directlyMentioned || roleMentioned || everyoneMentioned;
-            if (channel.guild_id && !mentioned) return;
+            const guildId = channel.guild_id;
+            if (guildId && !storedMessage?.mentioned
+                && !message.mentions.some(mention => (typeof mention === "string" ? mention : mention.id) === me.id)
+                && !(message.mention_everyone && !UserGuildSettingsStore.isSuppressEveryoneEnabled(guildId))) {
+                if (!message.mention_roles.length || UserGuildSettingsStore.isSuppressRolesEnabled(guildId)) return;
+                const roles = GuildMemberStore.getMember(guildId, me.id)?.roles;
+                if (!roles || !message.mention_roles.some(roleId => roles.includes(roleId))) return;
+            }
 
             const author = UserStore.getUser(message.author.id) ?? message.author;
             setIslandNotification({
@@ -636,7 +606,7 @@ function DynamicIsland() {
             "root-expanded": expanded,
             "root-idle": idle,
             "root-notification": notification != null,
-            "root-playing": primarySoundCloud ? primarySoundCloud.playing : isPlaying && primary === IslandType.Spotify,
+            "root-playing": expanded && primaryPlaying,
             "root-sharing": primary === IslandType.ScreenShare
         })}>
             <Clickable
@@ -707,7 +677,7 @@ function DynamicIsland() {
                 <div className={cl("panel-clip")}>
                     <div className={cl("panel")}>
                         {stream && <ScreenShareSection stream={stream} startedAt={streamStartedAt} />}
-                        {track && <SpotifySection />}
+                        {track && <SpotifySection track={track} isPlaying={isPlaying} />}
                         {soundCloudTrack && <SoundCloudSection track={soundCloudTrack} />}
                         {channelId && <VoiceSection channelId={channelId} />}
                         {idle && <div className={cl("empty")}>Enable an Island type, play music, or join a call to show controls.</div>}
