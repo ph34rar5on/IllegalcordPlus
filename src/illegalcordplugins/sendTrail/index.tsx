@@ -7,6 +7,8 @@
 import type { MessageObject, SendMessageOptions } from "@api/MessageEvents";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { ClockIcon } from "@components/Icons";
+import { removeKamidereRuntimeTask, SEND_TRAIL_PURGE_TASK_ID } from "@illegalcordplugins/_kamidereCompat/runtimeActivity";
+import RuntimeActivityButton from "@illegalcordplugins/_kamidereCompat/RuntimeActivityButton";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { LazyComponent } from "@utils/lazyReact";
@@ -15,8 +17,6 @@ import { removeFromArray, sleep } from "@utils/misc";
 import definePlugin from "@utils/types";
 import { ChannelStore, GuildStore, MessageStore, UserStore } from "@webpack/common";
 
-import { removeKamidereRuntimeTask, SEND_TRAIL_PURGE_TASK_ID } from "../_kamidereCompat/runtimeActivity";
-import RuntimeActivityButton from "../_kamidereCompat/RuntimeActivityButton";
 import { settings } from "./settings";
 import { appendSentTrailRecord, clearSentTrailRecordsWhere, hasSentTrailRecord, mergeSentTrailRecordMedia, removeSentTrailRecord, stopStore } from "./store";
 import type { MessageCreatePayload, MessageDeletePayload, MessageUpdatePayload, PendingSendDraft, SendTrailMessage, SentTrailRecord } from "./types";

@@ -16,6 +16,7 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings";
 import { SpecialCard } from "@components/settings/SpecialCard";
 import { Switch } from "@components/Switch";
+import { BRAND_ICON_DATA_URL, BRAND_NAME } from "@illegalcordplugins/_kamidereCompat/branding";
 import { classNameFactory } from "@utils/css";
 import { openUserProfile } from "@utils/discord";
 import { Margins } from "@utils/margins";
@@ -23,7 +24,6 @@ import { useFixedTimer } from "@utils/react";
 import type { ToastVariant } from "@vencord/discord-types";
 import { Alerts, GuildMemberCountStore, GuildMemberStore, GuildStore, React, Select, showToast as showDiscordToast, UserStore, useStateFromStores } from "@webpack/common";
 
-import { BRAND_ICON_DATA_URL, BRAND_NAME } from "../_kamidereCompat/branding";
 import {
     clearHydratedGuildSnapshot,
     clearHydratedGuildSnapshots,

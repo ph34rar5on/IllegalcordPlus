@@ -22,12 +22,9 @@ import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { Switch } from "@components/Switch";
-import { SelectOption } from "@vencord/discord-types";
-import { openModalLazy, React, Select, Slider, TextInput, useEffect, useState } from "@webpack/common";
-
-import { MicrophoneSettingsModal } from "../../betterMicrophone.desktop/components";
-import { PluginInfo } from "../../betterScreenshare.desktop/constants";
-import { ScreenshareAudioProfile, ScreenshareAudioStore, ScreenshareProfile, ScreenshareStore } from "../../betterScreenshare.desktop/stores";
+import { MicrophoneSettingsModal } from "@illegalcordplugins/betterMicrophone.desktop/components";
+import { PluginInfo } from "@illegalcordplugins/betterScreenshare.desktop/constants";
+import { ScreenshareAudioProfile, ScreenshareAudioStore, ScreenshareProfile, ScreenshareStore } from "@illegalcordplugins/betterScreenshare.desktop/stores";
 import {
     MediaEngineStore,
     openURL,
@@ -40,8 +37,10 @@ import {
     types,
     validateNumberInput,
     validateTextInputNumber
-} from "../../philsPluginLibrary";
-import { Styles } from "../../philsPluginLibrary/styles";
+} from "@illegalcordplugins/philsPluginLibrary";
+import { Styles } from "@illegalcordplugins/philsPluginLibrary/styles";
+import { SelectOption } from "@vencord/discord-types";
+import { openModalLazy, React, Select, Slider, TextInput, useEffect, useState } from "@webpack/common";
 
 const simpleResolutions: readonly (SelectOption & { value: types.Resolution; })[] = [
     {

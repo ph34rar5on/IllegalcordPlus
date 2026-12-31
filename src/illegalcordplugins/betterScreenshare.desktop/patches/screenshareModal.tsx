@@ -18,13 +18,12 @@
 
 import { Settings } from "@api/Settings";
 import { Flex } from "@components/Flex";
+import { AudioSourceSelect, OpenScreenshareSettingsButton } from "@illegalcordplugins/betterScreenshare.desktop/components";
+import { PluginInfo } from "@illegalcordplugins/betterScreenshare.desktop/constants";
+import Plugin from "@illegalcordplugins/betterScreenshare.desktop/index";
+import { screenshareStore } from "@illegalcordplugins/betterScreenshare.desktop/stores";
+import { SettingsModalCard, SettingsModalCardItem } from "@illegalcordplugins/philsPluginLibrary";
 import { React } from "@webpack/common";
-
-import { AudioSourceSelect, OpenScreenshareSettingsButton } from "../../betterScreenshare.desktop/components";
-import { PluginInfo } from "../../betterScreenshare.desktop/constants";
-import Plugin from "../../betterScreenshare.desktop/index";
-import { screenshareStore } from "../../betterScreenshare.desktop/stores";
-import { SettingsModalCard, SettingsModalCardItem } from "../../philsPluginLibrary";
 
 const ReplacedStreamSettings = () => {
     const { use } = screenshareStore;

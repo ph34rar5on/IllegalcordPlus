@@ -16,13 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { PluginInfo } from "@illegalcordplugins/betterScreenshare.desktop/constants";
+import { logger } from "@illegalcordplugins/betterScreenshare.desktop/logger";
+import { screenshareStore } from "@illegalcordplugins/betterScreenshare.desktop/stores";
+import { Emitter, MediaEngineStore, Patcher, types } from "@illegalcordplugins/philsPluginLibrary";
+import { patchConnectionVideoSetDesktopSourceWithOptions, patchConnectionVideoTransportOptions } from "@illegalcordplugins/philsPluginLibrary/patches/video";
 import { UserStore } from "@webpack/common";
-
-import { PluginInfo } from "../../betterScreenshare.desktop/constants";
-import { logger } from "../../betterScreenshare.desktop/logger";
-import { screenshareStore } from "../../betterScreenshare.desktop/stores";
-import { Emitter, MediaEngineStore, Patcher, types } from "../../philsPluginLibrary";
-import { patchConnectionVideoSetDesktopSourceWithOptions, patchConnectionVideoTransportOptions } from "../../philsPluginLibrary/patches/video";
 
 export class ScreensharePatcher extends Patcher {
     private mediaEngineStore: types.MediaEngineStore;

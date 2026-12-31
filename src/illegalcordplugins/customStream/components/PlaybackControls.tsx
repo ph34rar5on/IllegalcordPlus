@@ -5,10 +5,9 @@
  */
 
 import { Switch } from "@components/Switch";
-
-import { T } from "../i18n";
-import { settings } from "../settings";
-import { cl } from "../utils";
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { settings } from "@illegalcordplugins/customStream/settings";
+import { cl } from "@illegalcordplugins/customStream/utils";
 
 function Option({ title, note, checked, disabled, onChange }: {
     title: string;

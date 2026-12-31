@@ -4,16 +4,16 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { state, throwIfCancelled } from "@illegalcordplugins/serverCloner/store";
+import { CloneOptions } from "@illegalcordplugins/serverCloner/types";
+import { fetchAssetBase64, fetchGuildChannels, fetchGuildData, fetchGuildRoles } from "@illegalcordplugins/serverCloner/utils/api";
+import { translateError } from "@illegalcordplugins/serverCloner/utils/errorHandler";
+import { replaceEmojis, sleep } from "@illegalcordplugins/serverCloner/utils/helpers";
+import { completeMainProgress, createMainProgressNotification, formatElapsed, notify, updateProgress, updateWithTime } from "@illegalcordplugins/serverCloner/utils/notifications";
+import { TaskQueue } from "@illegalcordplugins/serverCloner/utils/TaskQueue";
 import { Guild } from "@vencord/discord-types";
 import { Constants, GuildStore, IconUtils, NavigationRouter, RestAPI } from "@webpack/common";
 
-import { state, throwIfCancelled } from "../store";
-import { CloneOptions } from "../types";
-import { fetchAssetBase64, fetchGuildChannels, fetchGuildData, fetchGuildRoles } from "../utils/api";
-import { translateError } from "../utils/errorHandler";
-import { replaceEmojis, sleep } from "../utils/helpers";
-import { completeMainProgress, createMainProgressNotification, formatElapsed, notify, updateProgress, updateWithTime } from "../utils/notifications";
-import { TaskQueue } from "../utils/TaskQueue";
 import { cloneSoundboard, cloneStickers } from "./cloneAssets";
 import { cloneChannels } from "./cloneChannels";
 import { cloneOnboarding } from "./cloneOnboarding";

@@ -4,10 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { cl } from "@illegalcordplugins/customStream/utils";
 import { Tooltip } from "@webpack/common";
 import type { MouseEvent, ReactNode } from "react";
-
-import { cl } from "../utils";
 
 export function HintButton({ hint, className, disabled, onClick, children }: {
     hint: string;

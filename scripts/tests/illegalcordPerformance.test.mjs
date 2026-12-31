@@ -82,7 +82,7 @@ async function soundCloud() {
     const shared = await load("IllegalcordDynamicIsland/soundCloud.ts", dependencies, {
         IS_WEB: false, VencordNative: { pluginHelpers: { IllegalcordDynamicIsland: bridge } }
     });
-    dependencies["../IllegalcordDynamicIsland/soundCloud"] = shared;
+    dependencies["@illegalcordplugins/IllegalcordDynamicIsland/soundCloud"] = shared;
     f.rpc = (await load("SoundcloudRPC.desktop/index.tsx", dependencies)).default;
     f.stopIsland = shared.watchSoundCloud("island", track => f.tracks.push(track));
     f.rpc.start();

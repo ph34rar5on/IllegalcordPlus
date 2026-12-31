@@ -5,10 +5,10 @@
  */
 
 import { Button } from "@components/Button";
+import { PLUGIN_VERSION, UPDATE_CHECK_URL } from "@illegalcordplugins/serverCloner/constants";
+import { compareVersions } from "@illegalcordplugins/serverCloner/utils/helpers";
 import { React } from "@webpack/common";
 
-import { PLUGIN_VERSION, UPDATE_CHECK_URL } from "../constants";
-import { compareVersions } from "../utils/helpers";
 import { showUpdateModal } from "./UpdateModal";
 
 type UpdateStatus = "idle" | "checking" | "up-to-date" | "available" | "failed";

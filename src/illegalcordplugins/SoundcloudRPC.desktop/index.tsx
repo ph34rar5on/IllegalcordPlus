@@ -5,15 +5,14 @@
  */
 
 import { Paragraph } from "@components/Paragraph";
+import type { SoundCloudTrack } from "@illegalcordplugins/IllegalcordDynamicIsland/native";
+import { watchSoundCloud } from "@illegalcordplugins/IllegalcordDynamicIsland/soundCloud";
 import { EquicordDevs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin from "@utils/types";
 import type { Activity } from "@vencord/discord-types";
 import { ActivityFlags, ActivityType } from "@vencord/discord-types/enums";
 import { ApplicationAssetUtils, FluxDispatcher, MaskedLink } from "@webpack/common";
-
-import type { SoundCloudTrack } from "../IllegalcordDynamicIsland/native";
-import { watchSoundCloud } from "../IllegalcordDynamicIsland/soundCloud";
 
 const logger = new Logger("SoundcloudRPC");
 const APPLICATION_ID = "1108588077900898414";

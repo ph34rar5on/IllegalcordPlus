@@ -4,11 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { getHealthVersion, HEALTH_PARTS, HealthSummary, subscribeHealth, summarizeHealth } from "@illegalcordplugins/customStream/health";
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { cl } from "@illegalcordplugins/customStream/utils";
 import { React, Tooltip } from "@webpack/common";
-
-import { getHealthVersion, HEALTH_PARTS, HealthSummary, subscribeHealth, summarizeHealth } from "../health";
-import { T } from "../i18n";
-import { cl } from "../utils";
 
 export function useHealth(): HealthSummary {
     React.useSyncExternalStore(subscribeHealth, getHealthVersion);

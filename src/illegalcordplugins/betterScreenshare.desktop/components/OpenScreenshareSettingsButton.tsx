@@ -17,9 +17,8 @@
 */
 
 import { Button } from "@components/Button";
+import { openScreenshareModal } from "@illegalcordplugins/betterScreenshare.desktop/modals";
 import React from "react";
-
-import { openScreenshareModal } from "../../betterScreenshare.desktop/modals";
 
 export interface OpenScreenshareSettingsButtonProps {
     title?: string;

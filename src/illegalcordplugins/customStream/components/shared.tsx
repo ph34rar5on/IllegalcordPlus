@@ -4,15 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { findImage, getActiveProfile, libraryChanged, StoredImage } from "@illegalcordplugins/customStream/library";
+import { airChanged, getPendingImage, getSentImage, getUpcomingIndex, getUploader } from "@illegalcordplugins/customStream/onAir";
+import { UploaderState } from "@illegalcordplugins/customStream/schedule";
+import { settings } from "@illegalcordplugins/customStream/settings";
+import { loadThumb, peekThumb } from "@illegalcordplugins/customStream/thumbs";
+import { cl, logger, useEmitter } from "@illegalcordplugins/customStream/utils";
 import { ApplicationStreamingStore, useEffect, useState, useStateFromStores } from "@webpack/common";
-
-import { T } from "../i18n";
-import { findImage, getActiveProfile, libraryChanged, StoredImage } from "../library";
-import { airChanged, getPendingImage, getSentImage, getUpcomingIndex, getUploader } from "../onAir";
-import { UploaderState } from "../schedule";
-import { settings } from "../settings";
-import { loadThumb, peekThumb } from "../thumbs";
-import { cl, logger, useEmitter } from "../utils";
 
 export function Thumb({ image, className }: { image: StoredImage; className?: string; }) {
     const [url, setUrl] = useState(() => peekThumb(image.id));

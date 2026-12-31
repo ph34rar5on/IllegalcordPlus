@@ -56,15 +56,15 @@ function fixture(profile = {}) {
         "@utils/types": { __esModule: true, default: plugin => plugin, OptionType: {} },
         "@webpack": { findComponentByCodeLazy: () => () => null },
         "@webpack/common": { ChannelRTCStore: store, UserStore: { getCurrentUser: () => ({ id: "self" }) } },
-        "../betterScreenshare.desktop/constants": { PluginInfo: { PLUGIN_NAME: "BetterScreenshare" } },
-        "../betterScreenshare.desktop/modals": {},
-        "../betterScreenshare.desktop/patchers": { ScreensharePatcher: Patcher, ScreenshareAudioPatcher: Patcher },
-        "../betterScreenshare.desktop/patches": {},
-        "../betterScreenshare.desktop/stores": {
+        "@illegalcordplugins/betterScreenshare.desktop/constants": { PluginInfo: { PLUGIN_NAME: "BetterScreenshare" } },
+        "@illegalcordplugins/betterScreenshare.desktop/modals": {},
+        "@illegalcordplugins/betterScreenshare.desktop/patchers": { ScreensharePatcher: Patcher, ScreenshareAudioPatcher: Patcher },
+        "@illegalcordplugins/betterScreenshare.desktop/patches": {},
+        "@illegalcordplugins/betterScreenshare.desktop/stores": {
             initScreenshareStore() {}, initScreenshareAudioStore() {},
             screenshareStore: { get: () => settingsStore.store.plugins.BetterScreenshare.stores.ScreenshareStore }
         },
-        "../philsPluginLibrary": { Emitter: { removeAllListeners: name => assert.equal(name, "BetterScreenshare") } }
+        "@illegalcordplugins/philsPluginLibrary": { Emitter: { removeAllListeners: name => assert.equal(name, "BetterScreenshare") } }
     };
     const forbidden = () => assert.fail("Screenshare quality updates must not inspect the DOM or schedule timers.");
     const plugin = loadSource("illegalcordplugins/betterScreenshare.desktop/index.tsx", dependencies, {

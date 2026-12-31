@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import {
+    removeKamidereRuntimeTask,
+    upsertKamidereRuntimeTask,
+} from "@illegalcordplugins/_kamidereCompat/runtimeActivity";
 import { Logger } from "@utils/Logger";
 import type { ToastVariant } from "@vencord/discord-types";
 import { GuildMemberCountStore, GuildStore, React, showToast as showDiscordToast } from "@webpack/common";
 
-import {
-    removeKamidereRuntimeTask,
-    upsertKamidereRuntimeTask,
-} from "../_kamidereCompat/runtimeActivity";
 import {
     createGuildHydrationController,
     hydrateGuildMemberCache,

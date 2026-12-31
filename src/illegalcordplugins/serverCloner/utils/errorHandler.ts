@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { state } from "../store";
+import { state } from "@illegalcordplugins/serverCloner/store";
+
 import { isRecord } from "./helpers";
 import { cleanupContainer, notify } from "./notifications";
 

@@ -6,13 +6,12 @@
 
 import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
+import { ICONS, TEXT } from "@illegalcordplugins/yMusicSync.desktop/constants";
+import { cl } from "@illegalcordplugins/yMusicSync.desktop/css";
+import { YMusicSyncStore } from "@illegalcordplugins/yMusicSync.desktop/store";
+import type { PlayerSnapshot } from "@illegalcordplugins/yMusicSync.desktop/types";
 import { formatDurationMs } from "@utils/text";
 import { React, Slider, Tooltip, useEffect, useRef, useState } from "@webpack/common";
-
-import { ICONS, TEXT } from "../constants";
-import { cl } from "../css";
-import { YMusicSyncStore } from "../store";
-import type { PlayerSnapshot } from "../types";
 
 export function Icon({ path }: { path: string; }) {
     return (

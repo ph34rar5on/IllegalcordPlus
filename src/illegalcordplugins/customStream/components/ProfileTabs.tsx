@@ -5,10 +5,7 @@
  */
 
 import { PencilIcon } from "@components/Icons";
-import { Alerts, showToast, useRef, useState } from "@webpack/common";
-import type { DragEvent } from "react";
-
-import { T } from "../i18n";
+import { T } from "@illegalcordplugins/customStream/i18n";
 import {
     createProfile,
     DEFAULT_PROFILE_ID,
@@ -21,9 +18,12 @@ import {
     moveProfile,
     renameProfile,
     setActiveProfile
-} from "../library";
-import { settings } from "../settings";
-import { cl, useEmitter } from "../utils";
+} from "@illegalcordplugins/customStream/library";
+import { settings } from "@illegalcordplugins/customStream/settings";
+import { cl, useEmitter } from "@illegalcordplugins/customStream/utils";
+import { Alerts, showToast, useRef, useState } from "@webpack/common";
+import type { DragEvent } from "react";
+
 import { HintButton } from "./HintButton";
 import { PlusIcon, TrashIcon } from "./icons";
 

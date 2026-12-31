@@ -16,11 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { PluginInfo } from "../../betterMicrophone.desktop/constants";
-import { logger } from "../../betterMicrophone.desktop/logger";
-import { microphoneStore } from "../../betterMicrophone.desktop/stores";
-import { Emitter, MediaEngineStore, Patcher, types } from "../../philsPluginLibrary";
-import { patchConnectionAudioTransportOptions } from "../../philsPluginLibrary/patches/audio";
+import { PluginInfo } from "@illegalcordplugins/betterMicrophone.desktop/constants";
+import { logger } from "@illegalcordplugins/betterMicrophone.desktop/logger";
+import { microphoneStore } from "@illegalcordplugins/betterMicrophone.desktop/stores";
+import { Emitter, MediaEngineStore, Patcher, types } from "@illegalcordplugins/philsPluginLibrary";
+import { patchConnectionAudioTransportOptions } from "@illegalcordplugins/philsPluginLibrary/patches/audio";
 
 export class MicrophonePatcher extends Patcher {
     private mediaEngineStore: types.MediaEngineStore;

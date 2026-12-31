@@ -134,7 +134,12 @@
                         "ignoreRestSiblings": true,
                         "destructuredArrayIgnorePattern": "^_"
                     }
-                ],
+                ]
+            }
+        },
+        {
+            "files": ["src/**"],
+            "rules": {
                 "path-alias/no-relative": "error"
             }
         },

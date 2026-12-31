@@ -18,11 +18,10 @@
 
 import { Flex } from "@components/Flex";
 import { Text } from "@components/Text";
+import { AuthorUserSummaryItem } from "@illegalcordplugins/philsPluginLibrary/components/AuthorSummaryItem";
+import { Author, Contributor } from "@illegalcordplugins/philsPluginLibrary/types";
+import { openURL } from "@illegalcordplugins/philsPluginLibrary/utils";
 import React from "react";
-
-import { AuthorUserSummaryItem } from "../../philsPluginLibrary/components/AuthorSummaryItem";
-import { Author, Contributor } from "../../philsPluginLibrary/types";
-import { openURL } from "../../philsPluginLibrary/utils";
 
 export interface ContributorAuthorSummaryProps {
     author?: Author;

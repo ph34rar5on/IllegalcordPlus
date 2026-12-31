@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { T } from "../i18n";
-import { describeAir } from "../status";
-import { cl, useNow } from "../utils";
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { describeAir } from "@illegalcordplugins/customStream/status";
+import { cl, useNow } from "@illegalcordplugins/customStream/utils";
+
 import { useHealth } from "./Health";
 import { ScreenIcon } from "./icons";
 import { AirView, Thumb, useAirView } from "./shared";

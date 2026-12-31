@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { formatSize } from "@illegalcordplugins/customStream/format";
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { loadImage, StoredImage } from "@illegalcordplugins/customStream/library";
+import { PREVIEW_HEIGHT, PREVIEW_WIDTH } from "@illegalcordplugins/customStream/media";
+import { cl, logger } from "@illegalcordplugins/customStream/utils";
 import { ReactDOM, useEffect, useState } from "@webpack/common";
 
-import { formatSize } from "../format";
-import { T } from "../i18n";
-import { loadImage, StoredImage } from "../library";
-import { PREVIEW_HEIGHT, PREVIEW_WIDTH } from "../media";
-import { cl, logger } from "../utils";
 import { ChevronIcon, CloseIcon } from "./icons";
 
 export function Lightbox({ images, index, onChange, onClose }: {

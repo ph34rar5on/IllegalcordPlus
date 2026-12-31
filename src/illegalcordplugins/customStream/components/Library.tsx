@@ -5,18 +5,18 @@
  */
 
 import { Button, TextButton } from "@components/Button";
+import { imagesToZip, safeFileName } from "@illegalcordplugins/customStream/archive";
+import { formatSize } from "@illegalcordplugins/customStream/format";
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { loadImage, MAX_IMAGES_PER_PROFILE, moveImage, Profile, removeImages, shuffleImages, StoredImage } from "@illegalcordplugins/customStream/library";
+import { downloadBlob } from "@illegalcordplugins/customStream/media";
+import { airChanged, chooseImage, getPendingImage, getSentImage, getUpcomingIndex, getUploader } from "@illegalcordplugins/customStream/onAir";
+import { settings } from "@illegalcordplugins/customStream/settings";
+import { cl, logger, useEmitter } from "@illegalcordplugins/customStream/utils";
 import { LazyComponent } from "@utils/lazyReact";
 import { Alerts, ContextMenuApi, Menu, React, showToast, useCallback, useRef, useState } from "@webpack/common";
 import type { DragEvent, MouseEvent } from "react";
 
-import { imagesToZip, safeFileName } from "../archive";
-import { formatSize } from "../format";
-import { T } from "../i18n";
-import { loadImage, MAX_IMAGES_PER_PROFILE, moveImage, Profile, removeImages, shuffleImages, StoredImage } from "../library";
-import { downloadBlob } from "../media";
-import { airChanged, chooseImage, getPendingImage, getSentImage, getUpcomingIndex, getUploader } from "../onAir";
-import { settings } from "../settings";
-import { cl, logger, useEmitter } from "../utils";
 import { HintButton } from "./HintButton";
 import { CheckIcon, DownloadIcon, ExpandIcon, MoreIcon, PlusIcon, TrashIcon } from "./icons";
 import { Thumb } from "./shared";

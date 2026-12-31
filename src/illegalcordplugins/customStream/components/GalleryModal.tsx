@@ -4,16 +4,16 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { imagesFromZip, isArchive, MAX_ARCHIVE_SIZE } from "@illegalcordplugins/customStream/archive";
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { addImages, getActiveProfile, isStorageReady, libraryChanged, MAX_IMAGES_PER_PROFILE } from "@illegalcordplugins/customStream/library";
+import { ACCEPTED_TYPES, isAcceptedFile, toPreviewImage } from "@illegalcordplugins/customStream/media";
+import { settings } from "@illegalcordplugins/customStream/settings";
+import { cl, logger, useEmitter } from "@illegalcordplugins/customStream/utils";
 import { RenderModalProps } from "@vencord/discord-types";
 import { Modal, showToast, useEffect, useRef, useState } from "@webpack/common";
 import type { DragEvent } from "react";
 
-import { imagesFromZip, isArchive, MAX_ARCHIVE_SIZE } from "../archive";
-import { T } from "../i18n";
-import { addImages, getActiveProfile, isStorageReady, libraryChanged, MAX_IMAGES_PER_PROFILE } from "../library";
-import { ACCEPTED_TYPES, isAcceptedFile, toPreviewImage } from "../media";
-import { settings } from "../settings";
-import { cl, logger, useEmitter } from "../utils";
 import { AirCard } from "./AirCard";
 import { HealthBadge } from "./Health";
 import { Library } from "./Library";

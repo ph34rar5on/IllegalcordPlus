@@ -7,6 +7,7 @@
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { ClockIcon, MagnifyingGlassIcon } from "@components/Icons";
+import RuntimeActivityButton from "@illegalcordplugins/_kamidereCompat/RuntimeActivityButton";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { LazyComponent } from "@utils/lazyReact";
@@ -14,7 +15,6 @@ import { removeFromArray } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 import { UserStore } from "@webpack/common";
 
-import RuntimeActivityButton from "../_kamidereCompat/RuntimeActivityButton";
 import { resetMutualScannerRuntime } from "./runtime";
 
 const MUTUAL_SCANNER_SETTINGS_KEY = "kamidere_mutual_scanner";

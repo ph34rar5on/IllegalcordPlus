@@ -16,12 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { MicrophoneSettingsModal } from "@illegalcordplugins/betterMicrophone.desktop/components";
+import { PluginInfo } from "@illegalcordplugins/betterMicrophone.desktop/constants";
+import Plugin from "@illegalcordplugins/betterMicrophone.desktop/index";
+import { microphoneStore } from "@illegalcordplugins/betterMicrophone.desktop/stores";
 import { openModalLazy } from "@webpack/common";
-
-import { MicrophoneSettingsModal } from "../../betterMicrophone.desktop/components";
-import { PluginInfo } from "../../betterMicrophone.desktop/constants";
-import Plugin from "../../betterMicrophone.desktop/index";
-import { microphoneStore } from "../../betterMicrophone.desktop/stores";
 
 const onMicrophoneModalDone = () => {
     const { microphonePatcher } = Plugin;

@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { T } from "@illegalcordplugins/customStream/i18n";
+import { airChanged, getUploader } from "@illegalcordplugins/customStream/onAir";
+import { settings } from "@illegalcordplugins/customStream/settings";
+import { describeAir } from "@illegalcordplugins/customStream/status";
+import { cl, useEmitter, useNow } from "@illegalcordplugins/customStream/utils";
 import { findComponentByCodeLazy } from "@webpack";
 import { ApplicationStreamingStore, useStateFromStores } from "@webpack/common";
 
-import { T } from "../i18n";
-import { airChanged, getUploader } from "../onAir";
-import { settings } from "../settings";
-import { describeAir } from "../status";
-import { cl, useEmitter, useNow } from "../utils";
 import { useHealth } from "./Health";
 import { Thumb, useAirView } from "./shared";
 

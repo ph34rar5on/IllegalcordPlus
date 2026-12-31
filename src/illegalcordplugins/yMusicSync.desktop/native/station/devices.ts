@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { PlayerDevice } from "../../types";
-import { state } from "../state";
+import { state } from "@illegalcordplugins/yMusicSync.desktop/native/state";
+import type { PlayerDevice } from "@illegalcordplugins/yMusicSync.desktop/types";
+
 import { STATION_PREFIX } from "./constants";
 
 export function stationDevices(): PlayerDevice[] {

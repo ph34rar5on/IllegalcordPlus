@@ -15,12 +15,12 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings";
 import { SpecialCard } from "@components/settings/SpecialCard";
 import { Switch } from "@components/Switch";
+import { BRAND_ICON_DATA_URL, BRAND_NAME } from "@illegalcordplugins/_kamidereCompat/branding";
 import { classNameFactory } from "@utils/css";
 import { Margins } from "@utils/margins";
 import type { User } from "@vencord/discord-types";
 import { Alerts, React, Select, showToast, UserStore, UserUtils, useStateFromStores } from "@webpack/common";
 
-import { BRAND_ICON_DATA_URL, BRAND_NAME } from "../_kamidereCompat/branding";
 import {
     addPresenceLabOperator,
     addPresenceLabSession,

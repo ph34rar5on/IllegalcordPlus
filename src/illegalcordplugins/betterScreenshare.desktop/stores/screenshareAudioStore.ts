@@ -21,9 +21,9 @@ import {
     MicrophoneProfile as ScreenshareAudioProfile,
     MicrophoneStore as ScreenshareAudioStore,
     microphoneStoreDefault as screenshareAudioStoreDefault
-} from "../../betterMicrophone.desktop/stores";
-import { PluginInfo } from "../../betterScreenshare.desktop/constants";
-import { createPluginStore, ProfilableStore, profileable } from "../../philsPluginLibrary";
+} from "@illegalcordplugins/betterMicrophone.desktop/stores";
+import { PluginInfo } from "@illegalcordplugins/betterScreenshare.desktop/constants";
+import { createPluginStore, ProfilableStore, profileable } from "@illegalcordplugins/philsPluginLibrary";
 
 export let screenshareAudioStore: ProfilableStore<ScreenshareAudioStore, ScreenshareAudioProfile>;
 

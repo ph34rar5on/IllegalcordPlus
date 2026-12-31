@@ -17,10 +17,9 @@
 */
 
 import { Button } from "@components/Button";
+import { panelClasses } from "@illegalcordplugins/philsPluginLibrary";
 import { classes } from "@utils/misc";
 import React, { JSX } from "react";
-
-import { panelClasses } from "../../../philsPluginLibrary";
 
 export type IconComponent = <T extends { className: string; }>(props: T) => JSX.Element;
 export interface SettingsPanelButtonProps extends Partial<React.ComponentProps<typeof Button>> {

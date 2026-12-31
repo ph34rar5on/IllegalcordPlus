@@ -16,12 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { ScreenshareSettingsModal } from "@illegalcordplugins/betterScreenshare.desktop/components";
+import { PluginInfo } from "@illegalcordplugins/betterScreenshare.desktop/constants";
+import Plugin from "@illegalcordplugins/betterScreenshare.desktop/index";
+import { screenshareAudioStore, screenshareStore } from "@illegalcordplugins/betterScreenshare.desktop/stores";
 import { openModalLazy } from "@webpack/common";
-
-import { ScreenshareSettingsModal } from "../../betterScreenshare.desktop/components";
-import { PluginInfo } from "../../betterScreenshare.desktop/constants";
-import Plugin from "../../betterScreenshare.desktop/index";
-import { screenshareAudioStore, screenshareStore } from "../../betterScreenshare.desktop/stores";
 
 const onScreenshareModalDone = () => {
     const { screenshareAudioPatcher, screensharePatcher } = Plugin;

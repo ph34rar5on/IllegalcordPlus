@@ -6,12 +6,12 @@
 
 import { ApplicationCommandInputType, sendBotMessage } from "@api/Commands";
 import { definePluginSettings, migratePluginSetting, PlainSettings, Settings } from "@api/Settings";
+import { getMemoryRecommendations } from "@illegalcordplugins/ClientDiagnostics";
 import { EquicordDevs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType, type PluginNative } from "@utils/types";
 import { ApplicationStreamingStore, IncomingCallStore, RTCConnectionStore } from "@webpack/common";
 
-import { getMemoryRecommendations } from "../ClientDiagnostics";
 import type { MemorySnapshot, OptimizationResult } from "./native";
 
 const Native = VencordNative.pluginHelpers.RamOptimizer as PluginNative<typeof import("./native")>;

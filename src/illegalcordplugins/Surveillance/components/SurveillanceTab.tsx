@@ -9,6 +9,8 @@ import "./styles.css";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
 import { SettingsTab, wrapTab } from "@components/settings";
+import { clearEvents, getEvents, loadEvents, subscribe } from "@illegalcordplugins/Surveillance/store";
+import type { SurveillanceEvent, SurveillanceEventType, VoiceParticipant } from "@illegalcordplugins/Surveillance/types";
 import { defaultRangeExtractor, elementScroll, observeElementOffset, observeElementRect, type Range, Virtualizer, type VirtualizerOptions } from "@tanstack/virtual-core";
 import { copyToClipboard } from "@utils/clipboard";
 import { classNameFactory } from "@utils/css";
@@ -19,8 +21,6 @@ import type { RenderModalProps, ToastVariant } from "@vencord/discord-types";
 import { ChannelStore, GuildStore, Modal, openModal, React, RelationshipStore, showToast, TextInput, useCallback, useEffect, useLayoutEffect, useMemo, useRef, UserProfileStore, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 import { addServerTarget, getServerTargets, getTargets, removeServerTarget, removeTarget, setServerTargets, setTargets, settings, subscribeServerTargets, subscribeTargets } from "..";
-import { clearEvents, getEvents, loadEvents, subscribe } from "../store";
-import type { SurveillanceEvent, SurveillanceEventType, VoiceParticipant } from "../types";
 
 type EventFilter = "all" | "activity" | "message" | "presence" | "reaction" | "server" | "typing" | "voice";
 type SurveillancePage = "user" | "server";

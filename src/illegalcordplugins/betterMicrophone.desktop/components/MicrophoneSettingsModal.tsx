@@ -21,10 +21,7 @@ import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { Switch } from "@components/Switch";
-import { SelectOption } from "@vencord/discord-types";
-import { Select, Slider, TextInput, useEffect, useState } from "@webpack/common";
-
-import { MicrophoneProfile, MicrophoneStore } from "../../betterMicrophone.desktop/stores";
+import { MicrophoneProfile, MicrophoneStore } from "@illegalcordplugins/betterMicrophone.desktop/stores";
 import {
     ProfilableStore,
     SettingsModal,
@@ -34,8 +31,10 @@ import {
     SettingsModalProfilesCard,
     validateNumberInput,
     validateTextInputNumber
-} from "../../philsPluginLibrary";
-import { Styles } from "../../philsPluginLibrary/styles";
+} from "@illegalcordplugins/philsPluginLibrary";
+import { Styles } from "@illegalcordplugins/philsPluginLibrary/styles";
+import { SelectOption } from "@vencord/discord-types";
+import { Select, Slider, TextInput, useEffect, useState } from "@webpack/common";
 
 const simpleVoiceBitrates: readonly SelectOption[] = [
     {

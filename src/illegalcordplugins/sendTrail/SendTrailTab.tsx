@@ -16,14 +16,14 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings";
 import { SpecialCard } from "@components/settings/SpecialCard";
 import { Switch } from "@components/Switch";
+import { BRAND_ICON_DATA_URL, BRAND_NAME } from "@illegalcordplugins/_kamidereCompat/branding";
+import { getKamidereRuntimeTask, removeKamidereRuntimeTask, SEND_TRAIL_PURGE_TASK_ID, subscribeKamidereRuntimeActivity, upsertKamidereRuntimeTask } from "@illegalcordplugins/_kamidereCompat/runtimeActivity";
 import { classNameFactory } from "@utils/css";
 import { Margins } from "@utils/margins";
 import { sleep } from "@utils/misc";
 import type { RenderModalProps, ToastVariant, User } from "@vencord/discord-types";
 import { Alerts, ChannelStore, IconUtils, MessageActions, Modal, NavigationRouter, openModal, React, Select, showToast as showDiscordToast, TextInput, UserStore, UserUtils, useStateFromStores } from "@webpack/common";
 
-import { BRAND_ICON_DATA_URL, BRAND_NAME } from "../_kamidereCompat/branding";
-import { getKamidereRuntimeTask, removeKamidereRuntimeTask, SEND_TRAIL_PURGE_TASK_ID, subscribeKamidereRuntimeActivity, upsertKamidereRuntimeTask } from "../_kamidereCompat/runtimeActivity";
 import { parseProtectedDmChannels, parseProtectedDmUserIds, SendTrailPurgeTarget, settings } from "./settings";
 import { clearSentTrailRecords, removeSentTrailRecord, useSentTrailRecords } from "./store";
 import type { SentTrailMediaItem, SentTrailRecord } from "./types";

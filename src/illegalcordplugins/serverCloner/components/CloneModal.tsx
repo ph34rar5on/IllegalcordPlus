@@ -6,13 +6,12 @@
 
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { CloneOptions } from "@illegalcordplugins/serverCloner/types";
+import { extractChannels } from "@illegalcordplugins/serverCloner/utils/api";
 import { getTheme, Theme } from "@utils/discord";
 import { Guild, RenderModalProps } from "@vencord/discord-types";
 import { Checkbox, GuildRoleStore, GuildStore, Modal, openModal, React, RestAPI, SearchableSelect, UserStore } from "@webpack/common";
 import type { PointerEvent } from "react";
-
-import { CloneOptions } from "../types";
-import { extractChannels } from "../utils/api";
 
 interface ConfirmOverwriteModalProps {
     deletingText: string;
